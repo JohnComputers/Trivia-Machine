@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trivia Machine · Quiz yourself</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@1,500;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FDF6E3;
+  --paper:#FFFCF2;
+  --ink:#1B1A19;
+  --ink-soft:#494644;
+  --pop-red:#E63946;
+  --pop-yellow:#FFD23F;
+  --pop-blue:#2563EB;
+  --pop-green:#10B981;
+  --pop-purple:#7C3AED;
+  --pop-pink:#EC4899;
+  --pop-orange:#F97316;
+  --shadow-hard:6px 6px 0 var(--ink);
+  --shadow-soft:0 8px 24px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(circle at 8% 92%, rgba(124,58,237,.06) 0%, transparent 30%),
+    radial-gradient(circle at 92% 12%, rgba(230,57,70,.07) 0%, transparent 30%);
+  color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  padding:32px 20px 60px;
+}
+
+.shell{max-width:780px;margin:0 auto}
+
+/* ============ HEADER ============ */
+.header{
+  text-align:center;
+  margin-bottom:32px;
+  position:relative;
+}
+.header .crest{
+  display:inline-block;
+  background:var(--ink);
+  color:var(--pop-yellow);
+  padding:5px 14px;
+  border-radius:30px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+.header h1{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:64px;
+  font-weight:800;
+  letter-spacing:-.035em;
+  line-height:.95;
+  margin-bottom:6px;
+}
+.header h1 em{
+  font-family:'Fraunces',serif;
+  font-style:italic;
+  font-weight:500;
+  color:var(--pop-red);
+}
+.header .sub{
+  font-size:15px;
+  color:var(--ink-soft);
+  max-width:480px;
+  margin:0 auto;
+}
+.header .deco{
+  position:absolute;
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:800;
+  font-size:80px;
+  color:var(--pop-yellow);
+  z-index:-1;
+  opacity:.6;
+}
+.header .deco-1{ top:-20px; left:-10px; transform:rotate(-15deg) }
+.header .deco-2{ top:30px; right:-10px; transform:rotate(12deg); color:var(--pop-blue); font-size:50px }
+
+/* ============ SETUP CARD ============ */
+.card{
+  background:var(--paper);
+  border:2px solid var(--ink);
+  border-radius:14px;
+  padding:32px;
+  box-shadow:var(--shadow-hard);
+}
+.card h2{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:24px;
+  font-weight:700;
+  letter-spacing:-.02em;
+  margin-bottom:20px;
+}
+
+.field-group{
+  margin-bottom:18px;
+}
+.field-group > label{
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  margin-bottom:8px;
+}
+.options-grid{
+  display:grid;
+  gap:8px;
+  grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));
+}
+.opt-btn{
+  background:var(--paper);
+  border:2px solid var(--ink);
+  padding:10px 14px;
+  border-radius:8px;
+  cursor:pointer;
+  font:inherit;
+  font-size:14px;
+  font-weight:600;
+  text-align:left;
+  transition:all .12s;
+  color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+}
+.opt-btn:hover{transform:translate(-1px,-1px); box-shadow:3px 3px 0 var(--ink)}
+.opt-btn.active{
+  background:var(--ink);
+  color:var(--paper);
+}
+.opt-btn[data-color="red"].active{background:var(--pop-red)}
+.opt-btn[data-color="blue"].active{background:var(--pop-blue);color:var(--paper)}
+.opt-btn[data-color="green"].active{background:var(--pop-green);color:var(--paper)}
+.opt-btn[data-color="yellow"].active{background:var(--pop-yellow);color:var(--ink)}
+.opt-btn[data-color="purple"].active{background:var(--pop-purple);color:var(--paper)}
+
+.start-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  padding:16px;
+  background:var(--pop-red);
+  color:var(--paper);
+  border:2px solid var(--ink);
+  border-radius:10px;
+  font:inherit;
+  font-size:18px;
+  font-weight:700;
+  cursor:pointer;
+  font-family:'Bricolage Grotesque',sans-serif;
+  letter-spacing:.01em;
+  margin-top:10px;
+  transition:transform .1s;
+}
+.start-btn:hover{transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink)}
+.start-btn:active{transform:translate(0,0); box-shadow:none}
+
+/* ============ QUIZ ============ */
+.quiz-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:16px;
+}
+.q-counter{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.05em;
+}
+.q-counter .num{font-size:18px;color:var(--pop-red)}
+.score-pill{
+  background:var(--ink);
+  color:var(--pop-yellow);
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.score-pill .star{color:var(--pop-yellow)}
+.progress-track{
+  height:6px;
+  background:rgba(0,0,0,.08);
+  border-radius:3px;
+  margin-bottom:24px;
+  overflow:hidden;
+}
+.progress-track .fill{
+  height:100%;
+  background:var(--pop-red);
+  border-radius:3px;
+  transition:width .3s;
+}
+
+.q-card{
+  background:var(--paper);
+  border:2px solid var(--ink);
+  border-radius:14px;
+  padding:32px;
+  box-shadow:var(--shadow-hard);
+  margin-bottom:18px;
+  position:relative;
+}
+.q-category{
+  display:inline-block;
+  background:var(--pop-yellow);
+  border:2px solid var(--ink);
+  padding:3px 12px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  margin-bottom:14px;
+}
+.q-difficulty{
+  display:inline-block;
+  margin-left:6px;
+  font-size:11px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  font-weight:700;
+  color:var(--ink-soft);
+}
+.q-difficulty.easy{color:var(--pop-green)}
+.q-difficulty.medium{color:var(--pop-orange)}
+.q-difficulty.hard{color:var(--pop-red)}
+
+.q-text{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:26px;
+  font-weight:700;
+  letter-spacing:-.02em;
+  line-height:1.25;
+  margin-bottom:24px;
+}
+
+.answer-list{
+  display:grid;
+  gap:10px;
+}
+.answer-btn{
+  background:var(--paper);
+  border:2px solid var(--ink);
+  border-radius:10px;
+  padding:14px 18px;
+  text-align:left;
+  font:inherit;
+  font-size:16px;
+  font-weight:500;
+  cursor:pointer;
+  transition:all .12s;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+}
+.answer-btn:hover:not(:disabled){
+  transform:translate(-2px,-2px);
+  box-shadow:4px 4px 0 var(--ink);
+}
+.answer-btn:disabled{cursor:not-allowed}
+.answer-btn .letter{
+  width:32px;
+  height:32px;
+  border-radius:8px;
+  background:var(--bg);
+  border:2px solid var(--ink);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-family:'Bricolage Grotesque',sans-serif;
+  flex-shrink:0;
+  transition:all .12s;
+}
+.answer-btn.correct{
+  background:var(--pop-green);
+  color:var(--paper);
+}
+.answer-btn.correct .letter{background:var(--paper);color:var(--pop-green)}
+.answer-btn.wrong{
+  background:var(--pop-red);
+  color:var(--paper);
+}
+.answer-btn.wrong .letter{background:var(--paper);color:var(--pop-red)}
+.answer-btn.dim{opacity:.4}
+
+.feedback{
+  margin-top:14px;
+  padding:14px 18px;
+  border-radius:10px;
+  border:2px solid var(--ink);
+  font-size:14px;
+  font-weight:500;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+.feedback.correct{background:rgba(16,185,129,.12)}
+.feedback.wrong{background:rgba(230,57,70,.12)}
+.feedback .icon{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:800;
+  font-size:18px;
+}
+.feedback .next-btn{
+  background:var(--ink);
+  color:var(--paper);
+  padding:8px 16px;
+  border:0;
+  border-radius:6px;
+  font:inherit;
+  font-weight:600;
+  font-size:13px;
+  cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+}
+.feedback .next-btn:hover{background:#000}
+
+.quit-btn{
+  display:block;
+  margin:0 auto;
+  background:transparent;
+  border:0;
+  color:var(--ink-soft);
+  font:inherit;
+  font-size:13px;
+  text-decoration:underline;
+  cursor:pointer;
+  padding:8px;
+  font-family:'DM Sans',sans-serif;
+}
+.quit-btn:hover{color:var(--pop-red)}
+
+/* ============ RESULTS ============ */
+.results-card{
+  background:var(--paper);
+  border:2px solid var(--ink);
+  border-radius:14px;
+  padding:36px 32px;
+  box-shadow:var(--shadow-hard);
+  text-align:center;
+}
+.results-card h2{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:18px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  font-weight:700;
+  color:var(--ink-soft);
+  margin-bottom:6px;
+}
+.results-card .big-score{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:96px;
+  font-weight:800;
+  letter-spacing:-.03em;
+  line-height:1;
+  color:var(--pop-red);
+}
+.results-card .big-score .of{
+  color:var(--ink);
+  font-size:36px;
+  font-weight:600;
+}
+.results-card .pct-line{
+  font-family:'Fraunces',serif;
+  font-style:italic;
+  font-size:24px;
+  font-weight:500;
+  margin:8px 0 4px;
+}
+.results-card .verdict{
+  font-size:14px;
+  color:var(--ink-soft);
+  margin-bottom:26px;
+}
+.results-card .stat-line{
+  display:flex;
+  justify-content:center;
+  gap:28px;
+  margin-bottom:28px;
+  flex-wrap:wrap;
+}
+.results-card .stat-line .stat{
+  text-align:center;
+}
+.results-card .stat-line .stat .label{
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  margin-bottom:2px;
+}
+.results-card .stat-line .stat .val{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:22px;
+  font-weight:700;
+}
+.results-card .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.results-card .actions .btn{
+  padding:11px 22px;
+  border:2px solid var(--ink);
+  border-radius:8px;
+  background:var(--paper);
+  font:inherit;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  transition:all .12s;
+}
+.results-card .actions .btn:hover{transform:translate(-1px,-1px); box-shadow:3px 3px 0 var(--ink)}
+.results-card .actions .btn.primary{background:var(--pop-red);color:var(--paper)}
+
+.review-section{
+  text-align:left;
+  margin-top:30px;
+  padding-top:24px;
+  border-top:2px dashed var(--ink);
+}
+.review-section h3{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:14px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  margin-bottom:14px;
+}
+.review-item{
+  margin-bottom:14px;
+  padding:12px 14px;
+  border:1px solid var(--ink);
+  border-radius:8px;
+}
+.review-item .q{
+  font-weight:600;
+  font-size:14px;
+  margin-bottom:4px;
+}
+.review-item .a{font-size:13px;color:var(--ink-soft)}
+.review-item .a strong{color:var(--ink)}
+.review-item.wrong .a strong.right{color:var(--pop-green)}
+.review-item.wrong .a strong.theirs{color:var(--pop-red);text-decoration:line-through}
+.review-item.right{border-left:6px solid var(--pop-green)}
+.review-item.wrong{border-left:6px solid var(--pop-red)}
+
+/* ============ HIGH SCORES ============ */
+.scores-card{
+  background:var(--paper);
+  border:2px solid var(--ink);
+  border-radius:14px;
+  padding:24px 28px;
+  box-shadow:var(--shadow-hard);
+  margin-top:18px;
+}
+.scores-card h2{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:14px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.scores-card h2 .badge{
+  background:var(--pop-yellow);
+  border:1.5px solid var(--ink);
+  padding:2px 8px;
+  border-radius:10px;
+  font-size:10px;
+}
+.scores-list{
+  display:grid;
+  gap:8px;
+}
+.score-row{
+  display:grid;
+  grid-template-columns:24px 1fr auto auto;
+  gap:12px;
+  align-items:center;
+  padding:10px 12px;
+  background:var(--bg);
+  border-radius:6px;
+  font-size:13px;
+}
+.score-row .rank{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:800;
+  color:var(--ink-soft);
+}
+.score-row .rank.top{color:var(--pop-red)}
+.score-row .meta{color:var(--ink-soft);font-size:11px}
+.score-row .score{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:700;
+  font-size:15px;
+}
+
+.empty-state{
+  text-align:center;
+  padding:14px;
+  color:var(--ink-soft);
+  font-style:italic;
+  font-size:13px;
+}
+
+.spinner{
+  display:inline-block;
+  width:16px;
+  height:16px;
+  border:2px solid currentColor;
+  border-right-color:transparent;
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.error-box{
+  background:rgba(230,57,70,.08);
+  border:2px solid var(--pop-red);
+  border-radius:8px;
+  padding:14px 18px;
+  margin-bottom:14px;
+  font-size:14px;
+}
+
+@media(max-width:600px){
+  .header h1{font-size:44px}
+  .q-text{font-size:20px}
+  .results-card .big-score{font-size:72px}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- ============ SETUP SCREEN ============ -->
+<div id="setupScreen">
+  <div class="header">
+    <span class="deco deco-1">?</span>
+    <span class="deco deco-2">!</span>
+    <span class="crest">★ live trivia ★</span>
+    <h1>The <em>Trivia</em><br>Machine</h1>
+    <p class="sub">Pick a category, set the difficulty, and put your knowledge to the test.</p>
+  </div>
+
+  <div class="card">
+    <h2>New game</h2>
+
+    <div class="field-group">
+      <label>Category</label>
+      <div class="options-grid" id="categoryGrid">
+        <button class="opt-btn active" data-cat="any" data-color="red">Any</button>
+        <button class="opt-btn" data-cat="9" data-color="yellow">General</button>
+        <button class="opt-btn" data-cat="11" data-color="purple">Movies</button>
+        <button class="opt-btn" data-cat="12" data-color="blue">Music</button>
+        <button class="opt-btn" data-cat="14" data-color="green">TV</button>
+        <button class="opt-btn" data-cat="15" data-color="red">Games</button>
+        <button class="opt-btn" data-cat="17" data-color="green">Science</button>
+        <button class="opt-btn" data-cat="18" data-color="blue">Computers</button>
+        <button class="opt-btn" data-cat="21" data-color="yellow">Sports</button>
+        <button class="opt-btn" data-cat="22" data-color="purple">Geography</button>
+        <button class="opt-btn" data-cat="23" data-color="red">History</button>
+        <button class="opt-btn" data-cat="27" data-color="green">Animals</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Difficulty</label>
+      <div class="options-grid">
+        <button class="opt-btn active" data-diff="any" data-color="blue">Any</button>
+        <button class="opt-btn" data-diff="easy" data-color="green">Easy</button>
+        <button class="opt-btn" data-diff="medium" data-color="yellow">Medium</button>
+        <button class="opt-btn" data-diff="hard" data-color="red">Hard</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Type</label>
+      <div class="options-grid">
+        <button class="opt-btn active" data-type="any" data-color="purple">Mixed</button>
+        <button class="opt-btn" data-type="multiple" data-color="purple">Multiple Choice</button>
+        <button class="opt-btn" data-type="boolean" data-color="purple">True / False</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Number of questions</label>
+      <div class="options-grid">
+        <button class="opt-btn" data-amt="5" data-color="red">5</button>
+        <button class="opt-btn active" data-amt="10" data-color="red">10</button>
+        <button class="opt-btn" data-amt="15" data-color="red">15</button>
+        <button class="opt-btn" data-amt="20" data-color="red">20</button>
+      </div>
+    </div>
+
+    <div id="errorBox"></div>
+
+    <button class="start-btn" id="startBtn">
+      <span>Start the game</span>
+      <span style="font-size:22px">→</span>
+    </button>
+  </div>
+
+  <div class="scores-card">
+    <h2>Hall of fame <span class="badge">top 5</span></h2>
+    <div class="scores-list" id="scoresList"></div>
+  </div>
+</div>
+
+<!-- ============ QUIZ SCREEN ============ -->
+<div id="quizScreen" style="display:none">
+  <div class="quiz-bar">
+    <div class="q-counter">Question <span class="num" id="qNum">1</span> of <span id="qTotal">10</span></div>
+    <div class="score-pill"><span class="star">★</span> <span id="liveScore">0</span> pts</div>
+  </div>
+  <div class="progress-track"><div class="fill" id="progFill"></div></div>
+  <div id="qContainer"></div>
+  <button class="quit-btn" id="quitBtn">Quit game</button>
+</div>
+
+<!-- ============ RESULTS SCREEN ============ -->
+<div id="resultsScreen" style="display:none">
+  <div class="results-card">
+    <h2>Final Score</h2>
+    <div class="big-score"><span id="finalCorrect">0</span><span class="of">/<span id="finalTotal">0</span></span></div>
+    <div class="pct-line" id="finalPct">—</div>
+    <div class="verdict" id="finalVerdict">—</div>
+    <div class="stat-line">
+      <div class="stat"><div class="label">Time</div><div class="val" id="finalTime">—</div></div>
+      <div class="stat"><div class="label">Per question</div><div class="val" id="finalAvg">—</div></div>
+      <div class="stat"><div class="label">Best streak</div><div class="val" id="finalStreak">—</div></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="reviewBtn">Review answers</button>
+      <button class="btn primary" id="playAgainBtn">Play again</button>
+    </div>
+    <div class="review-section" id="reviewSection" style="display:none"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+//============================================================
+// STATE
+//============================================================
+const STORAGE_KEY = 'trivia_machine_v1';
+let store;
+try { store = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { highScores: [] }; }
+catch(e) { store = { highScores: [] }; }
+
+let setup = {
+  category: 'any',
+  difficulty: 'any',
+  type: 'any',
+  amount: 10
+};
+
+let game = null;
+
+//============================================================
+// FALLBACK QUESTION BANK (used if API fails)
+//============================================================
+const FALLBACK_QUESTIONS = [
+  {category:"General",difficulty:"easy",type:"multiple",question:"What is the largest ocean on Earth?",correct:"Pacific Ocean",incorrect:["Atlantic Ocean","Indian Ocean","Arctic Ocean"]},
+  {category:"General",difficulty:"easy",type:"multiple",question:"How many continents are there?",correct:"Seven",incorrect:["Five","Six","Eight"]},
+  {category:"General",difficulty:"medium",type:"multiple",question:"Who painted the ceiling of the Sistine Chapel?",correct:"Michelangelo",incorrect:["Leonardo da Vinci","Raphael","Donatello"]},
+  {category:"Science",difficulty:"easy",type:"boolean",question:"The chemical symbol for gold is Au.",correct:"True",incorrect:["False"]},
+  {category:"Science",difficulty:"medium",type:"multiple",question:"How many planets are in our solar system?",correct:"Eight",incorrect:["Seven","Nine","Ten"]},
+  {category:"Science",difficulty:"hard",type:"multiple",question:"Which is the most abundant gas in Earth's atmosphere?",correct:"Nitrogen",incorrect:["Oxygen","Carbon dioxide","Argon"]},
+  {category:"Geography",difficulty:"easy",type:"multiple",question:"What is the capital of Australia?",correct:"Canberra",incorrect:["Sydney","Melbourne","Perth"]},
+  {category:"Geography",difficulty:"medium",type:"multiple",question:"Which river is the longest in the world?",correct:"Nile",incorrect:["Amazon","Mississippi","Yangtze"]},
+  {category:"History",difficulty:"medium",type:"multiple",question:"In what year did World War II end?",correct:"1945",incorrect:["1944","1946","1943"]},
+  {category:"History",difficulty:"hard",type:"multiple",question:"Who was the first emperor of Rome?",correct:"Augustus",incorrect:["Julius Caesar","Nero","Caligula"]},
+  {category:"Movies",difficulty:"easy",type:"multiple",question:"Who directed the movie 'Jaws'?",correct:"Steven Spielberg",incorrect:["Martin Scorsese","George Lucas","Francis Ford Coppola"]},
+  {category:"Movies",difficulty:"medium",type:"boolean",question:"The movie 'Titanic' was released in 1997.",correct:"True",incorrect:["False"]},
+  {category:"Sports",difficulty:"easy",type:"multiple",question:"How many players are on a soccer team on the field?",correct:"Eleven",incorrect:["Ten","Nine","Twelve"]},
+  {category:"Music",difficulty:"medium",type:"multiple",question:"Which band recorded 'Bohemian Rhapsody'?",correct:"Queen",incorrect:["The Beatles","Led Zeppelin","Pink Floyd"]},
+  {category:"Animals",difficulty:"easy",type:"boolean",question:"A group of crows is called a murder.",correct:"True",incorrect:["False"]},
+  {category:"Animals",difficulty:"medium",type:"multiple",question:"What is the largest mammal in the world?",correct:"Blue Whale",incorrect:["African Elephant","Giraffe","Polar Bear"]},
+  {category:"Computers",difficulty:"medium",type:"multiple",question:"What does CPU stand for?",correct:"Central Processing Unit",incorrect:["Computer Personal Unit","Central Processor Utility","Core Processing Utility"]},
+  {category:"Computers",difficulty:"hard",type:"multiple",question:"In what year was the first iPhone released?",correct:"2007",incorrect:["2005","2008","2006"]},
+  {category:"Games",difficulty:"easy",type:"multiple",question:"What color is Mario's hat?",correct:"Red",incorrect:["Blue","Green","Yellow"]},
+  {category:"TV",difficulty:"medium",type:"multiple",question:"In 'Friends', what is the name of Ross and Monica's father?",correct:"Jack",incorrect:["Joey","Jerry","Jim"]},
+];
+
+//============================================================
+// SETUP UI
+//============================================================
+document.querySelectorAll('[data-cat]').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-cat]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    setup.category = b.dataset.cat;
+  });
+});
+document.querySelectorAll('[data-diff]').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-diff]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    setup.difficulty = b.dataset.diff;
+  });
+});
+document.querySelectorAll('[data-type]').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-type]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    setup.type = b.dataset.type;
+  });
+});
+document.querySelectorAll('[data-amt]').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-amt]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    setup.amount = parseInt(b.dataset.amt);
+  });
+});
+
+document.getElementById('startBtn').addEventListener('click', startGame);
+document.getElementById('quitBtn').addEventListener('click', ()=>{
+  if(confirm('Quit this game? Your progress will be lost.')) {
+    showSetup();
+  }
+});
+document.getElementById('playAgainBtn').addEventListener('click', showSetup);
+document.getElementById('reviewBtn').addEventListener('click', toggleReview);
+
+//============================================================
+// API CALL
+//============================================================
+async function fetchQuestions(){
+  let url = `https://opentdb.com/api.php?amount=${setup.amount}`;
+  if(setup.category !== 'any') url += `&category=${setup.category}`;
+  if(setup.difficulty !== 'any') url += `&difficulty=${setup.difficulty}`;
+  if(setup.type !== 'any') url += `&type=${setup.type}`;
+  url += '&encode=base64';
+
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('Network response was not ok');
+  const data = await res.json();
+  if(data.response_code !== 0){
+    if(data.response_code === 1) throw new Error('Not enough questions for those filters — try fewer or "Any"');
+    throw new Error('API returned an error');
+  }
+  return data.results.map(q=>({
+    category: atob(q.category),
+    difficulty: atob(q.difficulty),
+    type: atob(q.type),
+    question: atob(q.question),
+    correct: atob(q.correct_answer),
+    incorrect: q.incorrect_answers.map(a=>atob(a))
+  }));
+}
+
+function getFallbackQuestions(){
+  let pool = FALLBACK_QUESTIONS.slice();
+  if(setup.difficulty !== 'any') pool = pool.filter(q=>q.difficulty===setup.difficulty);
+  if(setup.type !== 'any') pool = pool.filter(q=>q.type===setup.type);
+  // shuffle and slice
+  pool = pool.sort(()=>Math.random()-.5).slice(0, setup.amount);
+  if(pool.length === 0) pool = FALLBACK_QUESTIONS.slice(0, setup.amount);
+  return pool;
+}
+
+//============================================================
+// GAME LIFECYCLE
+//============================================================
+async function startGame(){
+  const startBtn = document.getElementById('startBtn');
+  const errorBox = document.getElementById('errorBox');
+  errorBox.innerHTML = '';
+  startBtn.innerHTML = '<span class="spinner"></span> <span>Loading questions…</span>';
+  startBtn.disabled = true;
+
+  let questions;
+  try{
+    questions = await fetchQuestions();
+  } catch(err){
+    // fall back to local question bank
+    console.warn('API failed, using fallback:', err.message);
+    questions = getFallbackQuestions();
+    if(questions.length === 0){
+      errorBox.innerHTML = `<div class="error-box">Couldn't load questions. ${err.message}</div>`;
+      startBtn.innerHTML = '<span>Try again</span><span style="font-size:22px">→</span>';
+      startBtn.disabled = false;
+      return;
+    }
+    // Show non-blocking notice
+    errorBox.innerHTML = `<div style="background:rgba(255,210,63,.2);border:1px solid var(--ink);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px">⚠︎ Using offline question pack — Open Trivia DB couldn't be reached.</div>`;
+  }
+
+  // shuffle answers per question
+  questions.forEach(q=>{
+    q.allAnswers = shuffle([q.correct, ...q.incorrect]);
+  });
+
+  game = {
+    questions,
+    index: 0,
+    score: 0,
+    streak: 0,
+    bestStreak: 0,
+    answers: [],         // per question: {selected, correct, timeMs}
+    startTime: Date.now(),
+    questionStartTime: Date.now()
+  };
+
+  showQuiz();
+  startBtn.innerHTML = '<span>Start the game</span><span style="font-size:22px">→</span>';
+  startBtn.disabled = false;
+}
+
+function showSetup(){
+  document.getElementById('setupScreen').style.display = 'block';
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultsScreen').style.display = 'none';
+  document.getElementById('errorBox').innerHTML = '';
+  renderHighScores();
+}
+function showQuiz(){
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+  document.getElementById('resultsScreen').style.display = 'none';
+  document.getElementById('qTotal').textContent = game.questions.length;
+  renderQuestion();
+}
+function showResults(){
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultsScreen').style.display = 'block';
+  renderResults();
+}
+
+//============================================================
+// QUESTION RENDERING
+//============================================================
+function renderQuestion(){
+  const q = game.questions[game.index];
+  document.getElementById('qNum').textContent = game.index + 1;
+  document.getElementById('liveScore').textContent = game.score;
+  document.getElementById('progFill').style.width = ((game.index/game.questions.length)*100) + '%';
+  game.questionStartTime = Date.now();
+
+  const container = document.getElementById('qContainer');
+  container.innerHTML = `
+    <div class="q-card">
+      <span class="q-category">${escapeHtml(q.category)}</span>
+      <span class="q-difficulty ${q.difficulty}">· ${q.difficulty}</span>
+      <div class="q-text">${decodeHtmlEntities(q.question)}</div>
+      <div class="answer-list" id="answerList">
+        ${q.allAnswers.map((a,i)=>`
+          <button class="answer-btn" data-answer="${escapeAttr(a)}">
+            <span class="letter">${String.fromCharCode(65+i)}</span>
+            <span>${decodeHtmlEntities(a)}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div id="feedbackSlot"></div>
+    </div>
+  `;
+
+  container.querySelectorAll('.answer-btn').forEach(b=>{
+    b.addEventListener('click', ()=>handleAnswer(b.dataset.answer));
+  });
+}
+
+function handleAnswer(selected){
+  const q = game.questions[game.index];
+  const correct = selected === q.correct;
+  const elapsed = Date.now() - game.questionStartTime;
+
+  // disable all and color
+  document.querySelectorAll('#answerList .answer-btn').forEach(b=>{
+    b.disabled = true;
+    if(b.dataset.answer === q.correct){
+      b.classList.add('correct');
+    } else if(b.dataset.answer === selected){
+      b.classList.add('wrong');
+    } else {
+      b.classList.add('dim');
+    }
+  });
+
+  // Score: base 1, bonus for difficulty + speed
+  if(correct){
+    let pts = 1;
+    if(q.difficulty === 'medium') pts = 2;
+    if(q.difficulty === 'hard') pts = 3;
+    // speed bonus: under 5s = +1
+    if(elapsed < 5000) pts += 1;
+    game.score += pts;
+    game.streak++;
+    game.bestStreak = Math.max(game.bestStreak, game.streak);
+  } else {
+    game.streak = 0;
+  }
+
+  game.answers.push({
+    question: q.question,
+    selected,
+    correct: q.correct,
+    isCorrect: correct,
+    elapsed,
+    category: q.category,
+    difficulty: q.difficulty
+  });
+
+  document.getElementById('liveScore').textContent = game.score;
+
+  // feedback panel
+  const feedback = document.getElementById('feedbackSlot');
+  feedback.innerHTML = `
+    <div class="feedback ${correct ? 'correct' : 'wrong'}">
+      <div>
+        <span class="icon">${correct ? '✓ Correct!' : '✗ Not quite.'}</span>
+        ${!correct ? `<span style="margin-left:8px;color:var(--ink-soft)">Answer: <strong style="color:var(--ink)">${decodeHtmlEntities(q.correct)}</strong></span>` : ''}
+        ${correct && game.streak > 1 ? `<span style="margin-left:8px;color:var(--pop-orange);font-weight:700">${game.streak}× streak 🔥</span>` : ''}
+      </div>
+      <button class="next-btn" id="nextBtn">${game.index < game.questions.length-1 ? 'Next →' : 'See results →'}</button>
+    </div>
+  `;
+  document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+
+  // Auto-advance via Enter key
+  const handler = (e)=>{
+    if(e.key === 'Enter'){
+      document.removeEventListener('keydown', handler);
+      nextQuestion();
+    }
+  };
+  document.addEventListener('keydown', handler);
+}
+
+function nextQuestion(){
+  game.index++;
+  if(game.index >= game.questions.length){
+    finishGame();
+  } else {
+    renderQuestion();
+  }
+}
+
+function finishGame(){
+  const correct = game.answers.filter(a=>a.isCorrect).length;
+  const total = game.questions.length;
+  const totalTime = (Date.now() - game.startTime) / 1000;
+  const avgPerQ = totalTime / total;
+
+  // Record high score
+  store.highScores.push({
+    when: Date.now(),
+    correct,
+    total,
+    score: game.score,
+    pct: (correct/total*100),
+    bestStreak: game.bestStreak,
+    category: setup.category,
+    difficulty: setup.difficulty,
+    timeSec: totalTime
+  });
+  store.highScores.sort((a,b)=> b.score - a.score || a.timeSec - b.timeSec);
+  store.highScores = store.highScores.slice(0, 25);
+  persist();
+
+  showResults();
+}
+
+function renderResults(){
+  const correct = game.answers.filter(a=>a.isCorrect).length;
+  const total = game.questions.length;
+  const pct = (correct/total*100);
+  const totalTime = (Date.now() - game.startTime)/1000;
+
+  document.getElementById('finalCorrect').textContent = correct;
+  document.getElementById('finalTotal').textContent = total;
+  document.getElementById('finalPct').textContent = `${game.score} points · ${pct.toFixed(0)}% correct`;
+
+  let verdict = '';
+  if(pct === 100) verdict = "Perfect score. Are you a quizmaster?";
+  else if(pct >= 80) verdict = "Excellent — that was a great run.";
+  else if(pct >= 60) verdict = "Solid performance.";
+  else if(pct >= 40) verdict = "Not bad — try a fresh round?";
+  else verdict = "Tough one. Try Easy mode?";
+  document.getElementById('finalVerdict').textContent = verdict;
+
+  document.getElementById('finalTime').textContent = formatTime(totalTime);
+  document.getElementById('finalAvg').textContent = (totalTime/total).toFixed(1)+'s';
+  document.getElementById('finalStreak').textContent = game.bestStreak;
+
+  // Hide review by default
+  document.getElementById('reviewSection').style.display = 'none';
+  document.getElementById('reviewBtn').textContent = 'Review answers';
+}
+
+function toggleReview(){
+  const section = document.getElementById('reviewSection');
+  if(section.style.display === 'none'){
+    section.innerHTML = `<h3>Question by question</h3>` + game.answers.map((a,i)=>`
+      <div class="review-item ${a.isCorrect?'right':'wrong'}">
+        <div class="q">${i+1}. ${decodeHtmlEntities(a.question)}</div>
+        <div class="a">
+          ${a.isCorrect
+            ? `<strong>✓ ${decodeHtmlEntities(a.selected)}</strong>`
+            : `<strong class="theirs">${decodeHtmlEntities(a.selected)}</strong> · correct: <strong class="right">${decodeHtmlEntities(a.correct)}</strong>`}
+        </div>
+      </div>
+    `).join('');
+    section.style.display = 'block';
+    document.getElementById('reviewBtn').textContent = 'Hide review';
+  } else {
+    section.style.display = 'none';
+    document.getElementById('reviewBtn').textContent = 'Review answers';
+  }
+}
+
+//============================================================
+// HIGH SCORES
+//============================================================
+function renderHighScores(){
+  const list = document.getElementById('scoresList');
+  if(store.highScores.length === 0){
+    list.innerHTML = '<div class="empty-state">No games played yet — be the first.</div>';
+    return;
+  }
+  list.innerHTML = store.highScores.slice(0,5).map((s,i)=>`
+    <div class="score-row">
+      <div class="rank ${i===0?'top':''}">${i+1}</div>
+      <div>
+        <div>${s.correct}/${s.total} correct</div>
+        <div class="meta">${s.category==='any'?'mixed':catName(s.category)} · ${s.difficulty} · ${formatTime(s.timeSec)}</div>
+      </div>
+      <div style="font-size:11px;color:var(--ink-soft)">${timeAgo(s.when)}</div>
+      <div class="score">${s.score}</div>
+    </div>
+  `).join('');
+}
+
+function catName(id){
+  const map = {'9':'general','11':'movies','12':'music','14':'TV','15':'games','17':'science','18':'computers','21':'sports','22':'geography','23':'history','27':'animals'};
+  return map[id] || id;
+}
+
+//============================================================
+// HELPERS
+//============================================================
+function shuffle(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function formatTime(s){
+  const m = Math.floor(s/60);
+  const r = Math.round(s%60);
+  return m > 0 ? `${m}m ${r}s` : `${r}s`;
+}
+function timeAgo(t){
+  const s = Math.floor((Date.now()-t)/1000);
+  if(s<60) return 'just now';
+  if(s<3600) return Math.floor(s/60)+'m ago';
+  if(s<86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
+function escapeAttr(s){return escapeHtml(s);}
+function decodeHtmlEntities(s){
+  const t = document.createElement('textarea');
+  t.innerHTML = s;
+  return t.value;
+}
+function persist(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }catch(e){}
+}
+
+//============================================================
+// INIT
+//============================================================
+renderHighScores();
+</script>
+</body>
+</html>
